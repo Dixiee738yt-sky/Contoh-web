@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dixiee Downloader - Real-Time TikTok Downloader</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome untuk Icon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .glow-effect {
+            box-shadow: 0 0 40px -10px rgba(99, 102, 241, 0.3);
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between selection:bg-indigo-500 selection:text-white">
+
+    <!-- Background Glow Ornaments -->
+    <div class="absolute top-0 left-1/4 w-96 h-96 bg-indigo-600/20 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute bottom-10 right-1/4 w-96 h-96 bg-rose-600/20 rounded-full blur-3xl pointer-events-none"></div>
+
+    <!-- Header / Navbar -->
+    <header class="w-full max-w-6xl mx-auto px-6 py-6 flex justify-between items-center z-10">
+        <div class="flex items-center space-x-2">
+            <div class="bg-gradient-to-tr from-indigo-500 to-rose-500 p-2.5 rounded-xl text-white shadow-lg">
+                <i class="fa-solid fa-bolt text-xl"></i>
+            </div>
+            <span class="text-2xl font-extrabold tracking-tight bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent">
+                Dixiee<span class="text-indigo-500">.</span>
+            </span>
+        </div>
+        <div class="hidden md:flex items-center space-x-6 text-sm font-medium text-slate-400">
+            <span class="text-emerald-400 flex items-center gap-1.5"><i class="fa-solid fa-circle text-[8px] animate-pulse"></i> Real-Time API Ready</span>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="w-full max-w-3xl mx-auto px-6 py-12 z-10 flex-grow flex flex-col justify-center items-center">
+        
+        <!-- Hero Title -->
+        <div class="text-center mb-10">
+            <span class="inline-block px-4 py-1.5 mb-4 text-xs font-semibold uppercase tracking-wider text-indigo-400 bg-indigo-500/10 border border-indigo-500/20 rounded-full">
+                TikTok Downloader No Watermark
+            </span>
+            <h1 class="text-4xl md:text-5xl font-extrabold tracking-tight mb-4 text-white">
+                Download Video Sesuai Link <br class="hidden sm:inline">
+                <span class="bg-gradient-to-r from-indigo-400 to-rose-400 bg-clip-text text-transparent">Akurat & Real-Time</span>
+            </h1>
+            <p class="text-slate-400 text-base md:text-lg max-w-xl mx-auto">
+                Masukkan tautan video TikTok spesifik Anda, sistem akan memproses data video aslinya secara langsung ke galeri.
+            </p>
+        </div>
+
+        <!-- Input Box Card -->
+        <div class="w-full glass-card p-4 md:p-6 rounded-3xl glow-effect">
+            <form id="downloadForm" class="flex flex-col md:flex-row gap-3">
+                <div class="relative flex-grow">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-slate-400">
+                        <i class="fa-solid fa-link"></i>
+                    </span>
+                    <input 
+                        type="url" 
+                        id="tiktokUrl" 
+                        placeholder="Tempel link TikTok di sini (cth: https://www.tiktok.com/@.../video/...)" 
+                        required
+                        class="w-full pl-11 pr-4 py-4 bg-slate-900/80 border border-slate-800 rounded-2xl text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition text-sm md:text-base"
+                    >
+                </div>
+                <button 
+                    type="submit" 
+                    id="submitBtn"
+                    class="bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-400 text-white font-semibold px-8 py-4 rounded-2xl transition duration-300 flex items-center justify-center space-x-2 shadow-lg shadow-indigo-600/30 cursor-pointer active:scale-95"
+                >
+                    <span id="btnText">Cari Video</span>
+                    <i id="btnIcon" class="fa-solid fa-magnifying-glass"></i>
+                </button>
+            </form>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loadingState" class="hidden mt-8 text-center space-y-3">
+            <div class="inline-block w-8 h-8 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
+            <p class="text-sm text-slate-400">Sedang mengambil data video asli dari server TikTok...</p>
+        </div>
+
+        <!-- Result Box -->
+        <div id="resultBox" class="hidden w-full mt-8 glass-card p-6 rounded-3xl border border-slate-800/80">
+            <div class="flex flex-col md:flex-row items-center gap-6">
+                <!-- Thumbnail Video Asli -->
+                <div class="w-full md:w-40 h-56 bg-slate-900 rounded-2xl overflow-hidden relative flex-shrink-0 border border-slate-800">
+                    <img id="videoThumbnail" src="" alt="Thumbnail Video" class="w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-black/30 flex items-center justify-center">
+                        <i class="fa-solid fa-circle-play text-white text-3xl drop-shadow"></i>
+                    </div>
+                </div>
+                <!-- Video Info & Actions -->
+                <div class="flex-grow space-y-4 w-full">
+                    <div>
+                        <span class="text-xs font-semibold text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/20">Video Ditemukan</span>
+                        <h3 id="videoAuthor" class="text-lg font-bold text-white mt-2">@username</h3>
+                        <p id="videoTitle" class="text-sm text-slate-300 line-clamp-2 mt-1">-</p>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 gap-3 pt-2">
+                        <button id="directDownloadBtn" class="w-full flex items-center justify-center space-x-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-semibold py-4 px-6 rounded-2xl transition duration-300 shadow-lg shadow-emerald-600/20 cursor-pointer">
+                            <i class="fa-solid fa-download"></i>
+                            <span>Download MP4 Tanpa Watermark (Ke Galeri)</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full max-w-6xl mx-auto px-6 py-6 text-center text-xs text-slate-500 border-t border-slate-900 z-10">
+        <p>&copy; 2026 Dixiee Downloader. Memproses tautan video asli secara real-time.</p>
+    </footer>
+
+    <!-- JavaScript Real-time Data Fetching -->
+    <script>
+        const downloadForm = document.getElementById('downloadForm');
+        const tiktokUrlInput = document.getElementById('tiktokUrl');
+        const submitBtn = document.getElementById('submitBtn');
+        const btnText = document.getElementById('btnText');
+        const btnIcon = document.getElementById('btnIcon');
+        const loadingState = document.getElementById('loadingState');
+        const resultBox = document.getElementById('resultBox');
+        
+        const videoThumbnail = document.getElementById('videoThumbnail');
+        const videoAuthor = document.getElementById('videoAuthor');
+        const videoTitle = document.getElementById('videoTitle');
+        const directDownloadBtn = document.getElementById('directDownloadBtn');
+
+        let exactVideoDownloadUrl = "";
+
+        downloadForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const targetUrl = tiktokUrlInput.value.trim();
+
+            if (!targetUrl.includes('tiktok.com')) {
+                alert('Harap masukkan tautan URL TikTok yang valid!');
+                return;
+            }
+
+            resultBox.classList.add('hidden');
+            loadingState.classList.remove('hidden');
+            submitBtn.disabled = true;
+            btnText.textContent = 'Mencari...';
+            btnIcon.className = 'fa-solid fa-spinner fa-spin';
+
+            try {
+                // Menggunakan API publik real-time untuk mengambil data video berdasarkan link yang dikirim
+                // Endpoint ini mengekstrak metadata dan link video asli tanpa watermark dari URL TikTok terkait
+                const apiUrl = `https://www.tikwm.com/api/?url=${encodeURIComponent(targetUrl)}`;
+                
+                const response = await fetch(apiUrl);
+                const resJson = await response.json();
+
+                if (resJson.code !== 0 || !resJson.data) {
+                    throw new Error('Gagal mendeteksi video. Pastikan link publik dan benar.');
+                }
+
+                const videoData = resJson.data;
+
+                // Memetakan data asli sesuai link yang diinput
+                exactVideoDownloadUrl = videoData.play; // Link video MP4 tanpa watermark asli
+                videoThumbnail.src = videoData.cover || videoData.origin_cover;
+                videoAuthor.textContent = `@${videoData.author.unique_id || 'tiktok_user'}`;
+                videoTitle.textContent = videoData.title || 'Video TikTok Tanpa Watermark';
+
+                loadingState.classList.add('hidden');
+                resultBox.classList.remove('hidden');
+
+            } catch (error) {
+                loadingState.classList.add('hidden');
+                alert(error.message || 'Terjadi kesalahan jaringan atau server, silakan coba lagi.');
+            } finally {
+                submitBtn.disabled = false;
+                btnText.textContent = 'Cari Video';
+                btnIcon.className = 'fa-solid fa-magnifying-glass';
+            }
+        });
+
+        // Eksekusi Download Sesuai Link Asli ke Perangkat/Galeri
+        directDownloadBtn.addEventListener('click', async () => {
+            if (!exactVideoDownloadUrl) return;
+
+            directDownloadBtn.disabled = true;
+            directDownloadBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Mengunduh Video Asli...`;
+
+            try {
+                // Fetch data biner video asli agar langsung terdownload sebagai file fisik di HP/Laptop
+                const videoResponse = await fetch(exactVideoDownloadUrl);
+                const videoBlob = await videoResponse.blob();
+                const blobUrl = window.URL.createObjectURL(videoBlob);
+                
+                const a = document.createElement('a');
+                a.style.display = 'none';
+                a.href = blobUrl;
+                a.download = `Dixiee_TikTok_${Date.now()}.mp4`;
+                
+                document.body.appendChild(a);
+                a.click();
+                
+                window.URL.revokeObjectURL(blobUrl);
+                document.body.removeChild(a);
+
+                directDownloadBtn.innerHTML = `<i class="fa-solid fa-check"></i> Berhasil Disimpan ke Galeri!`;
+                setTimeout(() => {
+                    directDownloadBtn.innerHTML = `<i class="fa-solid fa-download"></i> Download MP4 Tanpa Watermark (Ke Galeri)`;
+                    directDownloadBtn.disabled = false;
+                }, 3500);
+
+            } catch (err) {
+                // Fallback direct open jika proteksi CORS mencegah blob
+                const a = document.createElement('a');
+                a.href = exactVideoDownloadUrl;
+                a.target = '_blank';
+                a.download = `Dixiee_TikTok_${Date.now()}.mp4`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                
+                directDownloadBtn.disabled = false;
+                directDownloadBtn.innerHTML = `<i class="fa-solid fa-download"></i> Download MP4 Tanpa Watermark (Ke Galeri)`;
+            }
+        });
+    </script>
+</body>
+</html>
