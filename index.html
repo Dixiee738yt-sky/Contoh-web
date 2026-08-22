@@ -165,7 +165,7 @@
             try {
                 // Menggunakan API publik real-time untuk mengambil data video berdasarkan link yang dikirim
                 // Endpoint ini mengekstrak metadata dan link video asli tanpa watermark dari URL TikTok terkait
-                const apiUrl = `https://www.tikwm.com/api/?url=${encodeURIComponent(targetUrl)}`;
+                const apiUrl = ${encodeURIComponent(targetUrl)}`;
                 
                 const response = await fetch(apiUrl);
                 const resJson = await response.json();
